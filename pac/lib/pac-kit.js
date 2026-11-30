@@ -601,8 +601,14 @@ export async function progress(name = "game") {
   let toastEl = null;
   return {
     state,
-    /** Records a finished round: returns true for a new best. */
-    finish(score) { state.plays++; const best = score > state.best; if (best) state.best = score; save(); return best; },
+    /** Records a finished round: returns true for a new best. The score also goes on the game's PAC
+     *  leaderboard (once the game is posted and the player is signed in; a refusal never stops play). */
+    finish(score) {
+      state.plays++; const best = score > state.best; if (best) state.best = score; save();
+      const n = Number(score);
+      if (Number.isFinite(n) && n > 0) try { pac?.leaderboard?.submit(n).catch(() => {}); } catch {}
+      return best;
+    },
     earn(n) { state.wallet += n; save(); return state.wallet; },
     spend(n) { if (state.wallet < n) return false; state.wallet -= n; save(); return true; },
     unlock(id) { if (!state.unlocked.includes(id)) { state.unlocked.push(id); save(); } },
