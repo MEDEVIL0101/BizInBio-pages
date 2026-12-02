@@ -10,12 +10,16 @@
     <link rel="stylesheet" href="./lib/pac-fonts.css" />
     <link rel="icon" type="image/png" href="icons/favicon-64.png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <link rel="manifest" href="manifest.webmanifest" />
+    <script>
+      // KorkBoard's own install details, except on a page opened as one app (?app=<slug>): there the
+      // phone must see that app's name, icon and address instead, so they're never loaded at all.
+      if (!/[?&]app=/.test(location.search)) { var m = document.createElement("link"); m.rel = "manifest"; m.href = "manifest.webmanifest"; document.head.appendChild(m); }
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="PAC" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <script type="module" crossorigin src="/pac/assets/index-DNfMNzOt.js"></script>
+    <script type="module" crossorigin src="/pac/assets/index-8fOnWwMN.js"></script>
     <link rel="stylesheet" crossorigin href="/pac/assets/index-Bj4f4GCg.css">
   </head>
   <body>
