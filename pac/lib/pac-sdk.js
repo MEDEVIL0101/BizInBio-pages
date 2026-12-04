@@ -86,6 +86,33 @@ try {
     return () => listeners[event].delete(callback);
   }
 
+  // Share score, on the game's own results: once a score is posted, a Share score button goes right
+  // beside each of the game's Leaderboard buttons, in the same style (a copy of it), so it sits on
+  // the game's own score card. Buttons the game shows later get one too.
+  let shareScore = null, watching = null;
+  function shareBesideBoards(score) {
+    if (!isFinite(score)) return;
+    shareScore = score;
+    const attach = () => {
+      document.querySelectorAll("button, a[role=button]").forEach((b) => {
+        if (b.dataset.pacShare || b.closest(".kblb-back") || !/leaderboard/i.test(b.textContent || "")) return;
+        b.dataset.pacShare = "1";
+        const s = b.cloneNode(true);
+        s.removeAttribute("id"); s.dataset.pacShare = "copy"; s.hidden = false;
+        s.removeAttribute("onclick");
+        const emoji = /^\s*(\p{Extended_Pictographic})/u.test(b.textContent || "");
+        s.textContent = (emoji ? "📣 " : "") + "Share score";
+        s.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (shareScore != null) call("leaderboard.share", { score: shareScore }).catch(() => {}); });
+        b.after(s);
+      });
+    };
+    attach();
+    if (!watching && typeof MutationObserver === "function") {
+      watching = new MutationObserver(attach);
+      watching.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   const pac = Object.freeze({
     version: 1,
     /** This app: id, name, summary, collections (with fields), the current screen and theme. */
@@ -138,6 +165,7 @@ try {
       setTitle: (title) => call("ui.setTitle", { title: String(title) }),
     }),
 
+
     media: Object.freeze({
       /** A URL for one of the app's pictures or voice clips (pac.app.media), for an <img> src or new
        *  Audio(url). Waits while a picture is still being made. */
@@ -170,7 +198,9 @@ try {
       /** Posts the player's score for a game on Discover (keeps their best, all time and this week).
        *  options: {board: "main", lower: true when a lower score wins, like a time}. Needs the player
        *  to be signed in to PAC; resolves with the board, rejects otherwise. */
-      submit: (score, options) => call("leaderboard.submit", { score: Number(score), board: options && options.board, lower: !!(options && options.lower) }),
+      submit: (score, options) => call("leaderboard.submit", { score: Number(score), board: options && options.board, lower: !!(options && options.lower) })
+        .then((r) => { if (!options || !options.board || options.board === "main") shareBesideBoards(Number(score)); return r; },
+              (e) => { if (!options || !options.board || options.board === "main") shareBesideBoards(Number(score)); throw e; }),
       /** The board: {board, lower, period, top: [{place, name, score, me}], me: {place, score} | null}.
        *  options: {board, period: "all" | "week", limit (up to 100)}. */
       top: (options) => call("leaderboard.top", { board: options && options.board, period: options && options.period, limit: options && options.limit }),
