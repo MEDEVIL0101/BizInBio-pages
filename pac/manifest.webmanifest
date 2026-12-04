@@ -1,6 +1,6 @@
 {
-  "name": "PAC",
-  "short_name": "PAC",
+  "name": "KorkBoard",
+  "short_name": "KorkBoard",
   "description": "Apps and games made with AI. Play, use and share them.",
   "start_url": "./#/",
   "scope": "./",
