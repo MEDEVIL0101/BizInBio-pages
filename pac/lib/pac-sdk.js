@@ -176,6 +176,9 @@ try {
       top: (options) => call("leaderboard.top", { board: options && options.board, period: options && options.period, limit: options && options.limit }),
       /** Opens PAC's own leaderboard over the game (all time and this week). */
       show: (options) => call("leaderboard.show", { board: options && options.board }),
+      /** Opens KorkBoard's Share your score for this score (a link whose preview is a card with it,
+       *  for WhatsApp or Messages, and a picture for Instagram). */
+      share: (score) => call("leaderboard.share", { score: Number(score) }),
     }),
 
     web: Object.freeze({
